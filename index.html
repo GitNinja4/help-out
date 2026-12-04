@@ -1,0 +1,183 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="theme-color" content="#b91c1c" />
+  <title>Suraksha QR — Emergency Medical ID & SOS</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/qrious/4.0.2/qrious.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/html5-qrcode/2.3.8/html5-qrcode.min.js"></script>
+  <link rel="stylesheet" href="/styles.css" />
+</head>
+<body>
+  <header class="emergency-header">
+    <div class="header-row">
+      <div class="brand">
+        <div class="brand-mark" aria-hidden="true">+</div>
+        <div>
+          <h1>Suraksha QR</h1>
+          <p>Emergency medical ID & SOS</p>
+        </div>
+      </div>
+      <div class="quick-calls">
+        <a href="tel:108" class="call-108">🚑 <strong>108</strong></a>
+        <a href="tel:112" class="call-112">112</a>
+      </div>
+    </div>
+    <nav class="tabs" aria-label="Application sections">
+      <button id="tab-qr" class="tab active" type="button" data-tab="qr">1. My QR</button>
+      <button id="tab-scan" class="tab" type="button" data-tab="scan">2. Scan QR</button>
+      <button id="tab-sos" class="tab" type="button" data-tab="sos">3. SOS</button>
+    </nav>
+  </header>
+
+  <main class="container">
+    <section id="panel-qr" class="panel">
+      <div class="card">
+        <div class="card-heading">
+          <div>
+            <h2>Emergency Medical QR</h2>
+            <p>Critical details remain on the server; the QR contains only a secure profile token.</p>
+          </div>
+          <button id="sample-btn" class="secondary-btn" type="button">Load sample</button>
+        </div>
+
+        <form id="profile-form" class="profile-form">
+          <label>Full name *<input id="name" name="name" required autocomplete="name" /></label>
+          <div class="split-fields">
+            <label>Age *<input id="age" name="age" type="number" min="1" max="120" required /></label>
+            <label>Blood group *<select id="blood" name="blood">
+              <option>O+</option><option>O-</option><option>A+</option><option>A-</option>
+              <option>B+" selected>B+</option><option>B-</option><option>AB+</option><option>AB-</option>
+            </select></label>
+          </div>
+          <label>Emergency contact name *<input id="contactName" name="contactName" required /></label>
+          <label>Emergency phone *<input id="contactPhone" name="contactPhone" type="tel" required /></label>
+          <label>Drug / food allergies<input id="allergies" name="allergies" /></label>
+          <label>Medical conditions & medications<input id="conditions" name="conditions" /></label>
+          <label class="full-field">Preferred hospital / doctor<input id="hospital" name="hospital" /></label>
+          <div class="form-actions full-field">
+            <button class="primary-btn" type="submit">Save profile & generate QR</button>
+            <button id="download-btn" class="dark-btn" type="button">Download PNG</button>
+            <button id="print-btn" class="light-btn" type="button">Print sticker</button>
+          </div>
+        </form>
+      </div>
+
+      <div class="qr-card">
+        <div class="qr-banner">
+          <strong>IN CASE OF EMERGENCY — SCAN</strong>
+          <span id="qr-blood" class="blood-pill">B+</span>
+        </div>
+        <div class="qr-content">
+          <div class="qr-frame">
+            <canvas id="qr-canvas" width="320" height="320"></canvas>
+            <small>Secure emergency token</small>
+          </div>
+          <div class="qr-summary">
+            <p class="eyebrow">Card holder</p>
+            <h3 id="preview-name">Aryan Sharma</h3>
+            <p id="preview-age" class="muted">Age 22 · Blood B+</p>
+            <div class="summary-box red"><span>Emergency contact</span><strong id="preview-contact">Rajesh Sharma · +91 9876543210</strong></div>
+            <div class="summary-box amber"><span>Allergies & conditions</span><strong id="preview-medical">Penicillin · Mild asthma</strong></div>
+            <p id="qr-status" class="qr-status">Generate a QR to create a server-backed profile token.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-scan" class="panel hidden">
+      <div class="card">
+        <div class="card-heading">
+          <div>
+            <h2>Scan victim's emergency QR</h2>
+            <p>Use the camera, upload an image, or enter a secure token manually.</p>
+          </div>
+        </div>
+        <div class="scan-actions">
+          <button id="camera-btn" class="primary-btn" type="button">📷 Start camera</button>
+          <button id="stop-btn" class="dark-btn hidden" type="button">⏹ Stop camera</button>
+          <label class="light-btn upload-btn">🖼️ Upload QR image<input id="qr-file" type="file" accept="image/*" hidden /></label>
+          <button id="demo-btn" class="amber-btn" type="button">⚡ Demo scan</button>
+        </div>
+        <div id="scanner-wrapper" class="scanner-wrapper hidden">
+          <div id="qr-reader"></div>
+          <p>Point the rear camera at the emergency sticker</p>
+        </div>
+        <div id="manual-token" class="manual-token">
+          <input id="token-input" type="text" placeholder="Paste emergency token or Suraksha URL" />
+          <button id="token-btn" type="button" class="dark-btn">Validate token</button>
+        </div>
+        <div id="qr-file-hidden" hidden></div>
+      </div>
+
+      <div id="scanned-result" class="emergency-card hidden">
+        <div class="emergency-banner">
+          <div><span>🚑</span><div><strong>Emergency Victim Health Report</strong><small>Controlled break-glass access</small></div></div>
+          <span id="scan-blood" class="blood-pill white">Unknown</span>
+        </div>
+        <div class="emergency-body">
+          <div class="victim-grid">
+            <div class="info-box slate"><span>Patient</span><strong id="scan-name">—</strong></div>
+            <div class="info-box red"><span>Emergency contact</span><strong id="scan-contact">—</strong></div>
+            <div class="info-box amber"><span>Critical allergies</span><strong id="scan-allergies">—</strong></div>
+            <div class="info-box blue"><span>Conditions & hospital</span><strong id="scan-conditions">—</strong></div>
+          </div>
+          <div class="location-box">
+            <div><span>📍 Accident GPS location</span><p id="gps-text">Requesting GPS…</p></div>
+            <button id="refresh-gps" type="button">Refresh GPS</button>
+          </div>
+          <div class="emergency-actions">
+            <p>Immediate responder actions</p>
+            <div>
+              <a href="tel:108" class="primary-btn">🚑 Call 108 ambulance</a>
+              <a id="family-call" href="tel:112" class="dark-btn">📞 Call emergency contact</a>
+              <button id="whatsapp-btn" type="button" class="green-btn">💬 WhatsApp report + GPS</button>
+              <button id="sms-btn" type="button" class="blue-btn">📩 SMS report + GPS</button>
+            </div>
+            <a id="hospital-link" href="https://www.google.com/maps/search/hospital+ambulance+near+me" target="_blank" rel="noopener" class="hospital-link">🏥 Find nearby hospitals</a>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="panel-sos" class="panel hidden">
+      <div class="card sos-card">
+        <h2>Emergency SOS</h2>
+        <p>Trigger help, capture your location, and prepare alerts for responders and family.</p>
+        <button id="sos-button" class="sos-button" type="button"><strong>SOS</strong><span>Tap for help</span></button>
+        <div class="shake-row">
+          <div><strong>📳 Shake-to-SOS</strong><p id="shake-status">Inactive</p></div>
+          <button id="shake-btn" type="button" class="dark-btn">Enable shake SOS</button>
+        </div>
+      </div>
+
+      <div id="sos-active" class="sos-active hidden">
+        <div class="countdown-row">
+          <div><span id="sos-reason">Emergency alert</span><h3 id="sos-headline">Triggering in 5 seconds…</h3></div>
+          <strong id="countdown">5</strong>
+        </div>
+        <p id="sos-gps">📍 Acquiring live GPS…</p>
+        <button id="cancel-sos" class="cancel-btn" type="button">Cancel false alarm</button>
+        <div id="sos-actions" class="sos-actions hidden">
+          <p>Emergency alert active — no ambulance dispatch is confirmed.</p>
+          <div>
+            <a href="tel:108" class="primary-btn">🚑 Call 108</a>
+            <a id="sos-family-call" href="tel:112" class="white-btn">📞 Emergency contact</a>
+            <button id="sos-whatsapp" type="button" class="green-btn">💬 WhatsApp alert</button>
+            <button id="sos-sms" type="button" class="blue-btn">📩 SMS alert</button>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>Suraksha QR · National ambulance <strong>108</strong> · Emergency <strong>112</strong></footer>
+  <div id="toast" class="toast hidden" role="status"></div>
+  <script src="/app.js"></script>
+</body>
+</html>

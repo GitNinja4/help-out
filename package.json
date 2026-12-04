@@ -1,0 +1,9 @@
+{
+  "name": "suraksha-emergency-qr",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Smart Emergency QR and SOS Response System",
+  "scripts": {
+    "start": "node server.js"
+  }
+}
